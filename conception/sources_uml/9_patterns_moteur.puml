@@ -1,0 +1,39 @@
+@startuml
+!include astah.iuml
+title Design patterns du moteur de matching
+class Worker
+class FabriqueMoteur <<Factory>> {
+  + {static} creer(nom : str) : MoteurMatching
+}
+interface MoteurMatching <<interface>> <<Strategy>> {
+  + evaluer(cv : CV, offre : Offre) : ResultatMatching
+}
+class MoteurMotsCles
+class MoteurSemantique
+class MoteurJuge
+class MoteurAvecCache <<Decorator>> {
+  - interne : MoteurMatching
+}
+interface ClientLLM <<interface>> {
+  + completer(prompt : str) : str
+}
+class ClientLLMHttp <<Adapter>>
+interface BackendEmbedding <<interface>> {
+  + encoder(textes) : list
+}
+class BackendMiniLM <<Singleton>>
+class BackendRepli <<Null Object>>
+Worker -right-> FabriqueMoteur
+Worker --> MoteurMatching
+FabriqueMoteur ..> MoteurMatching : <<create>>
+MoteurMatching <|.. MoteurMotsCles
+MoteurMatching <|.. MoteurSemantique
+MoteurMatching <|.. MoteurJuge
+MoteurMatching <|.. MoteurAvecCache
+MoteurAvecCache o--> "1" MoteurMatching
+MoteurSemantique --> BackendEmbedding
+BackendEmbedding <|.. BackendMiniLM
+BackendEmbedding <|.. BackendRepli
+MoteurJuge --> ClientLLM
+ClientLLM <|.. ClientLLMHttp
+@enduml

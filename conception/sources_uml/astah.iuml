@@ -1,0 +1,76 @@
+skinparam dpi 150
+skinparam shadowing false
+skinparam roundCorner 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ArrowFontSize 10
+skinparam BorderColor #000000
+skinparam class {
+  BackgroundColor #FFFFCC
+  BorderColor #8B0000
+  HeaderBackgroundColor #FFFFCC
+  AttributeIconSize 0
+}
+skinparam stereotypeCBackgroundColor #FFFFCC
+skinparam usecase {
+  BackgroundColor #FFFFCC
+  BorderColor #8B0000
+}
+skinparam actor {
+  BackgroundColor #FFFFCC
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam sequence {
+  ParticipantBackgroundColor #FFFFCC
+  ParticipantBorderColor #8B0000
+  LifeLineBorderColor #000000
+  LifeLineBackgroundColor #FFFFFF
+  ActorBackgroundColor #FFFFCC
+  GroupBackgroundColor #FFFFFF
+  BoxBackgroundColor #FFFFFF
+}
+skinparam activity {
+  BackgroundColor #FFFFCC
+  BorderColor #8B0000
+  DiamondBackgroundColor #FFFFCC
+  DiamondBorderColor #8B0000
+}
+skinparam state {
+  BackgroundColor #FFFFCC
+  BorderColor #8B0000
+}
+skinparam component {
+  BackgroundColor #FFFFCC
+  BorderColor #8B0000
+}
+skinparam node {
+  BackgroundColor #FFFFCC
+  BorderColor #8B0000
+}
+skinparam database {
+  BackgroundColor #FFFFCC
+  BorderColor #8B0000
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #8B0000
+}
+skinparam note {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam entity {
+  BackgroundColor #FFFFCC
+  BorderColor #8B0000
+}
+hide circle

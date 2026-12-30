@@ -1,0 +1,27 @@
+@startuml
+[*] --> Soumise : postuler()
+Soumise --> EnEvaluation : tâche prise par le worker
+EnEvaluation --> Evaluee : score calculé
+EnEvaluation --> Soumise : échec [tentatives < max]
+EnEvaluation --> ErreurEvaluation : échec [tentatives = max]
+ErreurEvaluation --> Soumise : relancer() [administrateur]
+Evaluee --> Preselectionnee : recruteur retient
+Evaluee --> Refusee : recruteur écarte
+Preselectionnee --> Entretien : planifierEntretien()
+Entretien --> Acceptee : valider()
+Entretien --> Refusee : refuser()
+Soumise --> Retiree : retirer() [étudiant]
+Evaluee --> Retiree : retirer() [étudiant]
+Acceptee --> [*]
+Refusee --> [*]
+Retiree --> [*]
+state EnEvaluation : entry / verrouiller tâche
+state Evaluee : do / afficher score et preuves
+state Acceptee : entry / notifier étudiant
+state Refusee : entry / notifier étudiant
+note right of Soumise
+  Chaque transition est tracée
+  dans HISTORIQUE_STATUT
+  (trigger Oracle)
+end note
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+!include astah.iuml
+title Diagramme d'activité - Traitement d'un CV et matching
+|Étudiant|
+start
+:Déposer le CV;
+|Système|
+if (PDF avec texte ?) then (oui)
+  :Extraire le texte (PDF);
+else (non : scan / image)
+  :OCR Tesseract (fr + en);
+endif
+:Normaliser le texte;
+:Extraire expériences\n(dates, durée, récence);
+:Extraire compétences (ouvertes);
+:Enregistrer CV dans Oracle;
+|Étudiant|
+:Postuler à une offre;
+|Système|
+:Créer tâche de matching;
+|Worker IA|
+:Prendre la tâche (SKIP LOCKED);
+if (résultat en cache ?) then (oui)
+  :Réutiliser le résultat;
+else (non)
+  fork
+    :Score sémantique\n(embeddings);
+  fork again
+    :Jugement LLM\n(note 0-3 + preuves);
+  end fork
+  if (critère éliminatoire non rempli ?) then (oui)
+    :Classer en fin de liste;
+  else (non)
+  endif
+  :Enregistrer résultat + cache;
+endif
+if (échec ?) then (oui)
+  if (tentatives < max ?) then (oui)
+    :Remettre en file;
+    end
+  else (non)
+    :Marquer ÉCHEC;
+    end
+  endif
+else (non)
+  :Marquer TERMINÉE;
+endif
+|Recruteur|
+:Consulter le classement\net les preuves;
+stop
+@enduml

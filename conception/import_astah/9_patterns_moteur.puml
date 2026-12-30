@@ -1,0 +1,37 @@
+@startuml
+class Worker
+class FabriqueMoteur <<Factory>> {
+  + {static} creer(nom : str) : MoteurMatching
+}
+interface MoteurMatching <<Strategy>> {
+  + evaluer(cv : CV, offre : Offre) : ResultatMatching
+}
+class MoteurMotsCles
+class MoteurSemantique
+class MoteurJuge
+class MoteurAvecCache <<Decorator>> {
+  - interne : MoteurMatching
+}
+interface ClientLLM {
+  + completer(prompt : str) : str
+}
+class ClientLLMHttp <<Adapter>>
+interface BackendEmbedding {
+  + encoder(textes) : list
+}
+class BackendMiniLM <<Singleton>>
+class BackendRepli <<Null Object>>
+Worker -right-> FabriqueMoteur
+Worker --> MoteurMatching
+FabriqueMoteur ..> MoteurMatching : <<create>>
+MoteurMatching <|.. MoteurMotsCles
+MoteurMatching <|.. MoteurSemantique
+MoteurMatching <|.. MoteurJuge
+MoteurMatching <|.. MoteurAvecCache
+MoteurAvecCache o--> "1" MoteurMatching
+MoteurSemantique --> BackendEmbedding
+BackendEmbedding <|.. BackendMiniLM
+BackendEmbedding <|.. BackendRepli
+MoteurJuge --> ClientLLM
+ClientLLM <|.. ClientLLMHttp
+@enduml

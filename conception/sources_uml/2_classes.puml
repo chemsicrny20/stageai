@@ -1,0 +1,160 @@
+@startuml
+!include astah.iuml
+title Diagramme de classes - StageAI (domaine + moteur de matching)
+skinparam linetype ortho
+package "accounts (domaine)" {
+  abstract class Utilisateur {
+    - id : int
+    - email : str
+    - nom : str
+    - motDePasseHache : str
+    - role : Role
+    + seConnecter() : bool
+  }
+  class Administrateur {
+    + gererUtilisateurs()
+    + relancerTache()
+  }
+  class Etudiant {
+    - filiere : str
+    - niveau : str
+    + postuler(o : Offre) : Candidature
+  }
+  class Recruteur {
+    - poste : str
+    + publierOffre() : Offre
+  }
+  class Entreprise {
+    - raisonSociale : str
+    - secteur : str
+  }
+  class CV {
+    - fichier : str
+    - texteExtrait : str
+    - dateDepot : datetime
+    - parOCR : bool
+  }
+  class Experience {
+    - intitule : str
+    - debut : date
+    - fin : date
+    - description : str
+    + dureeMois() : int
+    + recenceMois() : int
+  }
+  class Competence {
+    - libelle : str
+    - normalisee : str
+  }
+  class Offre {
+    - titre : str
+    - description : str
+    - lieu : str
+    - dateLimite : date
+    - statut : str
+  }
+  class ExigenceOffre {
+    - niveau : {REQUISE, SOUHAITEE}
+    - regle : str
+  }
+  class Candidature {
+    - dateCandidature : datetime
+    - etat : EtatCandidature
+    + changerEtat(e : EtatCandidature)
+  }
+  enum EtatCandidature <<State>> {
+    SOUMISE
+    EN_EVALUATION
+    EVALUEE
+    ERREUR
+    PRESELECTIONNEE
+    ENTRETIEN
+    ACCEPTEE
+    REFUSEE
+    RETIREE
+  }
+  class HistoriqueStatut {
+    - ancien : str
+    - nouveau : str
+    - date : datetime
+  }
+  class ResultatMatching {
+    - score : float
+    - note : int
+    - preuves : json
+    - moteur : str
+    - calculeLe : datetime
+  }
+}
+package "matching (moteur IA)" {
+  interface MoteurMatching <<interface>> <<Strategy>> {
+    + evaluer(cv : CV, offre : Offre) : ResultatMatching
+  }
+  class MoteurMotsCles <<legacy>>
+  class MoteurSemantique {
+    - backend : BackendEmbedding
+    + similarite(a : str, b : str) : float
+  }
+  class MoteurJuge {
+    - client : ClientLLM
+    - prompt : str
+  }
+  class MoteurAvecCache <<Decorator>> {
+    - interne : MoteurMatching
+  }
+  class FabriqueMoteur <<Factory>> {
+    + {static} creer(nom : str) : MoteurMatching
+  }
+  interface BackendEmbedding <<interface>> {
+    + encoder(textes) : list
+  }
+  class BackendMiniLM <<Singleton>>
+  class BackendRepli <<fallback>>
+  interface ClientLLM <<interface>> {
+    + completer(prompt : str) : str
+  }
+  class ClientLLMHttp <<Adapter>> {
+    - url : str
+  }
+  class TacheMatching <<Command>> {
+    - priorite : int
+    - etat : str
+    - tentatives : int
+    + executer()
+  }
+  class FileTachesOracle {
+    + enfiler(t : TacheMatching)
+    + prendre() : TacheMatching
+  }
+}
+Utilisateur <|-- Etudiant
+Utilisateur <|-- Recruteur
+Utilisateur <|-- Administrateur
+Candidature ..> EtatCandidature
+ClientLLM <|.. ClientLLMHttp
+Recruteur "*" --> "1" Entreprise
+Entreprise "1" o-- "*" Offre
+Etudiant "1" *-- "0..1" CV
+CV "1" *-- "*" Experience
+CV "*" --- "*" Competence
+Offre "1" *--- "*" ExigenceOffre
+ExigenceOffre "*" --> "1" Competence
+Etudiant "1" -- "*" Candidature
+Offre "1" -- "*" Candidature
+Candidature "1" *-- "*" HistoriqueStatut
+Candidature "1" -- "0..*" ResultatMatching
+MoteurMatching <|.. MoteurMotsCles
+MoteurMatching <|.. MoteurSemantique
+MoteurMatching <|.. MoteurJuge
+MoteurMatching <|.. MoteurAvecCache
+MoteurAvecCache o--> MoteurMatching
+FabriqueMoteur ..> MoteurMatching : <<create>>
+MoteurSemantique --> BackendEmbedding
+BackendEmbedding <|.. BackendMiniLM
+BackendEmbedding <|.. BackendRepli
+MoteurJuge --> ClientLLM
+TacheMatching --> Candidature
+TacheMatching ..> FabriqueMoteur
+FileTachesOracle o-- TacheMatching
+MoteurMatching ..> ResultatMatching : <<produit>>
+@enduml

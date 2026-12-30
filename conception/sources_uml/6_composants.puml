@@ -1,0 +1,33 @@
+@startuml
+!include astah.iuml
+title Diagramme de composants - StageAI
+left to right direction
+package "Application Django (stage_platform)" {
+  [Interface web\n(Templates / Vues)] as UI
+  [accounts\n(Modèles, Formulaires)] as ACC
+  [Gestion des CV\net OCR] as CVM
+  [File de tâches\n(worker)] as TQ
+  [Évaluation\n(NDCG, Spearman, F1)] as EVAL
+  interface "MoteurMatching" as IENG
+  [Moteur de matching] as ENG
+}
+interface "ClientLLM" as ILLM
+[Service LLM (juge)] as LLM
+[Modèle d'embeddings\n(MiniLM)] as EMB
+[Tesseract OCR] as TESS
+interface "SQL\n(python-oracledb)" as IORM
+database "Oracle Database" as ORA
+UI --> ACC
+UI --> CVM
+ACC --> TQ
+CVM ---> TESS : <<use>>
+TQ ..> IENG : <<use>>
+EVAL ..> IENG : <<use>>
+IENG -- ENG
+ENG --> EMB : <<use>>
+ENG ..> ILLM : <<use>>
+ILLM -- LLM
+ACC ..> IORM : <<use>>
+TQ ..> IORM : <<use>>
+IORM -- ORA
+@enduml

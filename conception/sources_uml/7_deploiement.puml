@@ -1,0 +1,33 @@
+@startuml
+!include astah.iuml
+title Diagramme de déploiement - StageAI (Docker Compose)
+node "Poste client" <<device>> {
+  node "Navigateur web" <<executionEnvironment>>
+}
+node "Serveur hôte (Docker)" <<device>> {
+  node "Conteneur web\nstageai:dev" <<executionEnvironment>> {
+    artifact "stage_platform (Django)" as A1
+    artifact "Gunicorn / runserver" as A2
+  }
+  node "Conteneur worker\nstageai:dev" <<executionEnvironment>> {
+    artifact "process_tasks" as A3
+    artifact "Tesseract 5 (fr+en)" as A4
+    artifact "Modèle d'embeddings" as A5
+  }
+  node "Conteneur oracle\n(profil « oracle »)" as NO <<executionEnvironment>> {
+    database "Base Oracle\n(schéma STAGEAI)" as DB
+  }
+  artifact "Volume médias (CV)" as VOL
+  artifact "Volume oradata" as VOL2
+}
+node "Fournisseur LLM" as NL <<device>> {
+  artifact "API du modèle juge" as API
+}
+"Navigateur web" -- A1 : HTTPS
+A1 -- NO : Oracle Net (1521)
+A3 -- NO : Oracle Net (1521)
+A3 -- NL : HTTPS
+A1 -- VOL
+A3 -- VOL
+DB -- VOL2
+@enduml

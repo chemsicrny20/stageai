@@ -1,0 +1,47 @@
+@startuml
+left to right direction
+actor "Étudiant\n(candidat)" as E
+actor "Recruteur\n(entreprise)" as R
+actor "Administrateur" as A
+actor "Service IA\n(worker)" as IA <<système>>
+actor "Utilisateur" as U
+U <|-- E
+U <|-- R
+U <|-- A
+rectangle "Plateforme StageAI" {
+  usecase "S'authentifier" as UC0
+  usecase "Gérer son profil" as UC1
+  usecase "Déposer son CV\n(PDF / scan)" as UC2
+  usecase "Extraire le texte\npar OCR" as UC2b
+  usecase "Consulter les offres" as UC3
+  usecase "Postuler à une offre" as UC4
+  usecase "Suivre ses candidatures" as UC5
+  usecase "Publier / modifier\nune offre" as UC6
+  usecase "Définir compétences\nrequises / souhaitées" as UC6b
+  usecase "Consulter le classement\ndes candidats" as UC7
+  usecase "Voir les preuves\ndu score" as UC7b
+  usecase "Changer le statut\nd'une candidature" as UC8
+  usecase "Calculer le score\nde correspondance" as UC9
+  usecase "Gérer les utilisateurs" as UC10
+  usecase "Superviser la file\nde tâches" as UC11
+  usecase "Évaluer le moteur\n(jeu de référence)" as UC12
+}
+U -- UC0
+E -- UC1
+E -- UC2
+E -- UC3
+E -- UC4
+E -- UC5
+R -- UC6
+R -- UC7
+R -- UC8
+A -- UC10
+A -- UC11
+A -- UC12
+UC2 <.. UC2b : <<extend>>
+UC6 ..> UC6b : <<include>>
+UC7 <.. UC7b : <<extend>>
+UC4 ..> UC9 : <<include>>
+UC9 -- IA
+UC4 ..> UC0 : <<include>>
+@enduml

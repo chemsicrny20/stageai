@@ -1,0 +1,60 @@
+@startuml
+!include astah.iuml
+title Diagramme de séquence - Postuler et calculer le score
+autonumber
+actor "Étudiant" as E
+participant ":CandidatureView" as V
+participant ":Candidature" as C
+participant ":FileTachesOracle" as Q
+database "Oracle" as DB
+participant ":Worker" as W
+participant ":FabriqueMoteur" as F
+participant ":MoteurAvecCache" as MC
+participant ":MoteurJuge" as J
+participant ":ClientLLM" as L
+E -> V : postuler(idOffre)
+activate V
+V -> C : creer(etudiant, offre)
+activate C
+C -> DB : INSERT candidature (etat = SOUMISE)
+DB --> C : id
+C --> V : candidature
+deactivate C
+V -> Q : enfiler(TacheMatching)
+activate Q
+Q -> DB : INSERT tache (etat = EN_ATTENTE) ; COMMIT
+deactivate Q
+V --> E : « Candidature envoyée »
+deactivate V
+...traitement asynchrone...
+loop toutes les N secondes
+  W -> Q : prendre()
+  activate Q
+  Q -> DB : SELECT ... FOR UPDATE SKIP LOCKED
+  Q --> W : tâche
+  deactivate Q
+end
+activate W
+W -> C : changerEtat(SOUMISE -> EN_EVALUATION)
+W -> F : creer("judge")
+F --> W : moteur
+W -> MC : evaluer(cv, offre)
+activate MC
+MC -> DB : lire cache (hash cv+offre)
+alt résultat en cache
+  DB --> MC : résultat
+else absent du cache
+  MC -> J : evaluer(cv, offre)
+  activate J
+  J -> L : completer(prompt)
+  L --> J : note 0-3 + preuves
+  J --> MC : ResultatMatching
+  deactivate J
+  MC -> DB : écrire cache
+end
+MC --> W : ResultatMatching
+deactivate MC
+W -> DB : INSERT resultat ; UPDATE tache (TERMINEE)
+W -> C : changerEtat(EN_EVALUATION -> EVALUEE)
+deactivate W
+@enduml
